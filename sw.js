@@ -1,5 +1,5 @@
-// 版本：ab2c791bce（每次更新自動變更）
-const C = "kyushu-ab2c791bce";
+// 版本：c486691aae（每次更新自動變更）
+const C = "kyushu-c486691aae";
 self.addEventListener("install", e => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())
