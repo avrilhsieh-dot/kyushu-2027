@@ -3447,4 +3447,36 @@ render();
 const cur=$days.querySelector('[aria-current="true"]'); if(cur) cur.scrollIntoView({inline:"center",block:"nearest"});
 </script>
 
+<div id="lb" hidden><div id="lbs"><img id="lbi" alt=""></div><button id="lbx" aria-label="關閉">✕</button><div id="lbh">雙指或點兩下放大・點 ✕ 返回</div></div>
+<style>
+#lb{position:fixed;inset:0;z-index:9999;background:rgba(20,20,18,.94);display:flex}
+#lb[hidden]{display:none}
+#lbs{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;touch-action:pan-x pan-y}
+#lbi{margin:auto;width:100%;max-width:none;height:auto;display:block;user-select:none;-webkit-user-select:none}
+#lbx{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:14px;width:46px;height:46px;border-radius:50%;border:2.5px solid #1d1d1b;background:#fff;color:#1d1d1b;font-size:22px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#lbh{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);text-align:center;color:#fff;font-size:13px;opacity:.8;pointer-events:none}
+</style>
+<script>
+(()=>{const lb=document.getElementById("lb"),s=document.getElementById("lbs"),im=document.getElementById("lbi");
+let z=1,pd=0,pz=1,last=0;
+const setZ=(v,cx,cy)=>{const r=s.getBoundingClientRect();cx=cx??r.width/2;cy=cy??r.height/2;
+ const fx=(s.scrollLeft+cx)/s.scrollWidth,fy=(s.scrollTop+cy)/s.scrollHeight;
+ z=Math.min(5,Math.max(1,v));im.style.width=(z*100)+"%";
+ s.scrollLeft=fx*s.scrollWidth-cx;s.scrollTop=fy*s.scrollHeight-cy;};
+const open=src=>{im.src=src;z=1;im.style.width="100%";lb.hidden=false;document.body.style.overflow="hidden";history.pushState({lb:1},"");};
+const close=(fromPop)=>{if(lb.hidden)return;lb.hidden=true;im.removeAttribute("src");document.body.style.overflow="";if(!fromPop&&history.state&&history.state.lb)history.back();};
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[href]");if(!a)return;
+ const h=a.getAttribute("href");if(!/\.(jpe?g|png|webp|gif)(\?.*)?$/i.test(h))return;
+ let u;try{u=new URL(h,location.href)}catch(_){return}if(u.origin!==location.origin)return;
+ e.preventDefault();e.stopPropagation();open(u.href);},true);
+document.getElementById("lbx").onclick=()=>close();
+addEventListener("popstate",()=>close(true));
+addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+s.addEventListener("click",e=>{const t=Date.now();if(t-last<300){const r=s.getBoundingClientRect();setZ(z>1?1:2.5,e.clientX-r.left,e.clientY-r.top);last=0}else last=t;});
+s.addEventListener("touchstart",e=>{if(e.touches.length===2){pd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);pz=z;}},{passive:true});
+s.addEventListener("touchmove",e=>{if(e.touches.length===2&&pd){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);const r=s.getBoundingClientRect();setZ(pz*d/pd,(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,(e.touches[0].clientY+e.touches[1].clientY)/2-r.top);}},{passive:false});
+s.addEventListener("touchend",e=>{if(e.touches.length<2)pd=0;});
+s.addEventListener("wheel",e=>{if(e.ctrlKey){e.preventDefault();const r=s.getBoundingClientRect();setZ(z*(e.deltaY<0?1.1:0.9),e.clientX-r.left,e.clientY-r.top);}},{passive:false});
+})();
+</script>
 </body></html>
